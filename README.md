@@ -1,120 +1,170 @@
 # HandyHub
 
-A safe repairman marketplace for barangays in the Philippines. Homeowners book verified workers, pay into escrow, and the money is released only after the job is approved.
+A safe repairman marketplace for the barangays of **San Jose del Monte, Bulacan**. Homeowners book verified workers, pay into escrow, and the money is released only after the job is approved.
 
 - **client/**: React app (Vite + React Router), pastel theme
 - **server/**: Express API + PostgreSQL
-- Payments: **PayMongo test mode**, or a built-in simulated checkout when no key is set
+- Payments: **PayMongo test mode**, or a built-in simulated checkout when no key is set (no real money either way)
 
-## 1. Install the tools (one time)
+---
 
-1. **Node.js LTS**: https://nodejs.org
-2. **PostgreSQL**: https://www.postgresql.org/download/windows/
-   Remember the password you set for the `postgres` user. You can skip Stack Builder at the end.
-3. **VS Code** (recommended): https://code.visualstudio.com
+## Setup for groupmates (about 15 minutes, one time)
 
-Check in a terminal (in VS Code: **Terminal → New Terminal**):
+### 1. Install the tools
+
+| Tool | Download | Notes |
+|---|---|---|
+| **Node.js 22 or newer** | https://nodejs.org (the "LTS" button) | Older versions won't start the app. |
+| **PostgreSQL 17** | https://www.postgresql.org/download/windows/ | During install you set a password for the `postgres` user. **Write it down.** You can skip "Stack Builder" at the end. |
+| **Git** | https://git-scm.com/download/win | Keep all the default options. |
+| **VS Code** (recommended) | https://code.visualstudio.com | |
+
+After installing, **restart VS Code** (or your computer) so it finds the new tools. Then check in a terminal (in VS Code: **Terminal → New Terminal**):
 
 ```
 node -v
+git --version
 ```
 
-## 2. Set up the project
+`node -v` should print `v22` or higher.
 
-Open this folder in VS Code (**File → Open Folder**), then in the terminal:
+### 2. Download the project
+
+In the terminal, go to where you want the folder (for example your Documents) and run:
 
 ```
-npm install
+git clone https://github.com/zaddygen/HandyHub.git
+cd HandyHub
+code .
 ```
 
-Copy `server\.env.example` to `server\.env`:
+`code .` opens the project in VS Code. (No Git? On the GitHub page, click the green **Code** button → **Download ZIP**, unzip it, and open the folder in VS Code.)
+
+### 3. Add your settings file
+
+The settings file isn't on GitHub because it holds passwords, so you make your own from the example:
 
 ```
 copy server\.env.example server\.env
 ```
 
-Open `server\.env` and change `YOUR_PASSWORD` to your PostgreSQL password. Also change `JWT_SECRET` to any long random text.
+Open `server\.env` and change two lines:
 
-Create the database and sample data:
+- `DATABASE_URL`: replace `YOUR_PASSWORD` with **your** PostgreSQL password from step 1.
+- `JWT_SECRET`: replace it with any long random text (mash the keyboard; it just has to be long).
+
+Leave the rest as it is.
+
+### 4. Install packages and create the database
 
 ```
+npm install
 npm run db:setup
 ```
 
-This creates a database called `handyhub` with sample accounts. **It erases existing HandyHub data**, so only run it again when you want a fresh start.
+`db:setup` creates a database called `handyhub` with sample accounts and jobs. You should see **"Database ready with sample data."**
 
-## 3. Run it
+> Running `npm run db:setup` again **erases everything** in your HandyHub database and starts fresh with the sample data. Handy when you've made a mess while testing.
+
+### 5. Run it
 
 ```
 npm run dev
 ```
 
-This starts the API on http://localhost:4000 and the app on **http://localhost:5173**. Open the app link in your browser.
+Open **http://localhost:5173** in your browser. Stop it with **Ctrl + C** in the terminal.
 
-Stop it with **Ctrl + C** in the terminal.
+---
 
 ## Sample accounts
 
-All use the password **demo1234**. The login page lists them so you can tap to fill.
+All use the password **demo1234**. Customers and workers log in at `/login`; **admins log in at http://localhost:5173/admin**.
 
 | Role | Email | What to try |
 |---|---|---|
-| Customer | delacruz@demo.ph | Job #7 is waiting for approval: approve it or report a problem |
-| Customer | reyes@demo.ph | Has a dispute on job #8 and 1 rejected complaint already |
-| Worker | ramon@demo.ph | Trusted Neighbor in San Roque |
-| Worker | jun@demo.ph | Reply to the complaint on job #8 |
-| Worker | lito@demo.ph | New worker, can only quote up to ₱1,500 |
-| Worker | ana@demo.ph | Pending, ready for the admin to approve |
-| Worker | rico@demo.ph | Pending, still needs documents, photos and the quiz |
-| Admin | admin@handyhub.ph | Verify workers, decide disputes, manage customers |
+| Customer | delacruz@demo.ph | "Breaker keeps tripping" is waiting for approval: approve it or report a problem (needs a video) |
+| Customer | reyes@demo.ph | Has a dispute on "Leaking sink pipe" and 1 rejected complaint already |
+| Customer | lim@demo.ph | Countered Lito's aircon quote (₱1,400 → ₱1,000); open the chat |
+| Customer | santos@demo.ph, garcia@demo.ph | Finished jobs they can review or vouch for |
+| Worker | ramon@demo.ph | TESDA certified, Trusted Neighbor in San Roque; has appealed a 2-star review |
+| Worker | jun@demo.ph | Reply to the complaint on "Leaking sink pipe" |
+| Worker | lito@demo.ph | New worker (jobs up to ₱1,500), no TESDA badge; answer Lim's counter-offer |
+| Worker | ana@demo.ph | Pending, ready for an admin to approve (with or without the TESDA badge) |
+| Worker | rico@demo.ph | Pending: still needs ID, photos and the plumbing skill quiz |
+| Admin | admin@handyhub.ph, admin2@handyhub.ph | Verify workers, disputes, review appeals, customers, other admins |
 
-## How the main rules work
+## What's in the app
 
-| Rule | Where in the code |
+**Customers** find verified workers in their barangay, send a photo of the problem, get a quote (and can counter-offer in the chat), pay into escrow, then approve the work or report a problem with a video. If a paid worker never arrives, they can cancel for a full refund.
+
+**Workers** apply with an ID, past-work photos and a 5-question quiz for their trade (a TESDA certificate is optional and earns a badge), quote jobs, take live-camera BEFORE/AFTER photos with GPS, and can appeal unfair low reviews.
+
+**Admins** approve workers, decide disputes (pay the worker, split, or refund) and message both sides, review appeals, and manage the other admins.
+
+Everyone has a **Profile** page (barangay, profile picture with live camera, change password) and **Forgot password?** on the login pages.
+
+## Demo tips
+
+- **Payments:** with no PayMongo key, "Pay into escrow" opens a simulated checkout. No account needed.
+- **Demo clock:** in development, every open job and every rejected worker application shows a dashed **Demo clock** box that moves time forward for just that job. On a newly paid job, **+4 hours** unlocks the no-show cancel; on a job waiting for approval, **+1 day** twice triggers the automatic payout; on a rejected application, **+1 day** skips the 24-hour re-apply wait. It never appears in production.
+- **Forgot password:** no email service is set up, so in development the reset link is shown on the page under "Demo mode" (and printed in the terminal).
+- **Faster auto-release:** in `server\.env` set `AUTO_RELEASE_HOURS=0.05` (3 minutes) and restart `npm run dev`.
+- **Camera on a phone:** browsers only allow the camera on `https://` or `localhost`. On a PC, `localhost` works with a webcam; for a phone, use an https tunnel (for example `ngrok http 5173`).
+
+## Troubleshooting
+
+| Problem | Fix |
 |---|---|
-| Customer must attach a photo; worker quotes from it | `server/src/routes/jobs.js` (POST `/jobs`, `/quote`) |
-| New workers capped at ₱1,500 until 3 jobs with 4.0+ rating | `server/src/config.js` (`RULES`) |
-| Money held in escrow, released on approval | `server/src/money.js` |
-| Auto-release after 48 hours with no complaint | `server/src/autoRelease.js` |
-| Before/after photos: live camera only, GPS + server time | `client/src/components/Camera.jsx`, `/photo/:kind` route |
-| Reports without a video are automatically rejected | `/dispute` route in `jobs.js` |
-| Worker can reply to a complaint before the admin decides | `/reply` route in `jobs.js` |
-| Rejected complaints count against the customer (warning at 2, bookings paused at 3) | `server/src/routes/admin.js` |
-| Reviews on jobs the admin ruled "done correctly" count half | `RATING_SQL` in `config.js` |
-| Only paying customers with finished jobs can rate or vouch | `/review`, `/vouch` routes |
-| "Hired by X households" and "Trusted Neighbor" (3 vouches) badges, no names shown | `server/src/routes/workers.js` |
-| ID and certificate files visible to admins only | `server/src/upload.js`, `/api/admin/files` |
+| `npm run db:setup` says **password authentication failed** | The password in `DATABASE_URL` in `server\.env` doesn't match your PostgreSQL password. |
+| **connect ECONNREFUSED 5432** | PostgreSQL isn't running. Open **Services** in Windows, find `postgresql-x64-17`, click **Start**. |
+| `'node'`, `'npm'` or `'git'` **is not recognized** | Restart VS Code (or the computer) after installing. |
+| **Port 4000 or 5173 is already in use** | Another `npm run dev` is still running. Close that terminal, or press Ctrl + C in it. |
+| **White screen** in the browser | Press **Ctrl + F5**. If it stays white, press F12 → **Console** and send the red error to the group. |
+| Login says **Too many attempts** | 5 wrong passwords lock that email for 15 minutes. Wait, or run `npm run db:setup` for a fresh start. |
 
-All the numbers (price cap, strikes, hours, barangays, trades) are in `server/src/config.js`.
+## Working together on GitHub
 
-## Demo tip: shorter auto-release
+Ask the repo owner (zaddygen) to add you under **Settings → Collaborators** so you can push.
 
-In `server\.env` set `AUTO_RELEASE_HOURS=0.05` (3 minutes) and restart `npm run dev`. After a worker takes the AFTER photo, the job pays out by itself 3 minutes later if the customer does nothing.
+Before you start working, get everyone's latest changes:
 
-## Using PayMongo test mode
+```
+git pull
+```
 
-1. Create a PayMongo account and open **Developers → API keys** in test mode.
-2. Put the test secret key in `server\.env`: `PAYMONGO_SECRET_KEY=sk_test_...`
-3. Restart `npm run dev`. "Pay into escrow" now opens PayMongo's test checkout. When it returns to the app, the server checks the payment and moves the job into escrow.
+When you've finished something that works:
 
-Optional webhook: PayMongo can't reach `localhost`, so you need a tunnel such as ngrok pointing at port 4000. Register `https://YOUR-TUNNEL/api/webhooks/paymongo` for `checkout_session.payment.paid` and put the signing secret in `PAYMONGO_WEBHOOK_SECRET`.
+```
+git add .
+git commit -m "Short description of what you changed"
+git push
+```
 
-Refunds and payouts are recorded in the app's ledger only (sandbox). No real money moves.
+If `git push` is rejected because someone else pushed first, run `git pull`, check the app still works, then `git push` again. Never commit `server\.env`; it's already excluded in `.gitignore`.
 
-## Testing the camera on a phone
+## Where things are
 
-Browsers only allow the camera and GPS on `https://` pages or `localhost`. On your PC, `localhost` works (with a webcam). To test on a phone, open the app through an https tunnel (for example `ngrok http 5173`).
-
-## Project layout
+All the numbers (price cap, strikes, hours, quiz pass mark, limits) plus the **62 barangays** and the trades are in **`server/src/config.js`**. The skill quiz questions are in `server/src/quiz.js`. `CLAUDE.md` lists every business rule.
 
 ```
 client/src/
   pages/customer/   Find workers, worker profile + request, My jobs, checkout
   pages/worker/     Jobs (quote, camera, reply), Wallet and badges, Get verified
-  pages/admin/      Verify workers, Disputes, Customers, Overview
-  components/       JobCard, Camera, Layout, badges, shared UI
+  pages/admin/      Verify workers, Disputes, Review appeals, Customers, Overview, Admins, My account
+  pages/            Login, Register, Admin login, Profile, Forgot/Reset password
+  components/       JobCard, Chat, Camera, Deadline + Demo clock, badges, shared UI
 server/src/
-  routes/           auth, workers, jobs, onboarding, admin, me (wallet), webhooks
+  routes/           auth, workers, jobs, onboarding, admin, me, webhooks
+  config.js         every threshold, the barangays and trades
+  quiz.js           10 questions per trade
   db/schema.sql     all tables
   db/setup.js       creates the database + sample data
 ```
+
+### Using PayMongo test mode (optional)
+
+1. Create a PayMongo account and open **Developers → API keys** in test mode.
+2. Put the test secret key in `server\.env`: `PAYMONGO_SECRET_KEY=sk_test_...`
+3. Restart `npm run dev`. "Pay into escrow" now opens PayMongo's test checkout.
+
+Refunds and payouts are recorded in the app's ledger only (sandbox). No real money moves.
